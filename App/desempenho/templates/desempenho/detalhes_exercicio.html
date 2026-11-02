@@ -1,0 +1,104 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ exercicio.titulo }} - Entregas dos Alunos{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <!-- Cabeçalho e Botão Voltar -->
+    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">
+                <i class="bi bi-journal-text me-1"></i> Detalhes da Atividade
+            </span>
+            <h2 class="fw-bold text-navy mb-0">{{ exercicio.titulo }}</h2>
+        </div>
+        <a href="{% url 'desempenho:listar_exercicios' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-1"></i> Voltar para Lista
+        </a>
+    </div>
+
+    <!-- Descrição do Exercício -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-navy mb-2">Enunciado / Instruções</h5>
+            <p class="text-muted mb-0">{{ exercicio.descricao|linebreaks }}</p>
+        </div>
+    </div>
+
+    <!-- Lista de Materiais Entregues pelos Alunos -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-navy mb-3"><i class="bi bi-file-earmark-check me-2 text-success"></i>Materiais Enviados pelos Alunos</h5>
+
+            {% if entregas %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Data do Envio</th>
+                            <th>Observação</th>
+                            <th>Status / Nota</th>
+                            <th class="text-end">Material Enviado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in entregas %}
+                        <tr>
+                            <!-- Dados do Aluno -->
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if entrega.aluno.foto %}
+                                        <img src="{{ entrega.aluno.foto.url }}" alt="{{ entrega.aluno.nome_completo }}" class="rounded-circle object-fit-cover me-2" width="40" height="40">
+                                    {% else %}
+                                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold me-2" style="width: 40px; height: 40px;">
+                                            {{ entrega.aluno.nome_completo|slice:":1"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-navy">{{ entrega.aluno.nome_completo }}</div>
+                                        <small class="text-muted">{{ entrega.aluno.turma }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Data -->
+                            <td class="text-muted small">{{ entrega.data_entrega|date:"d/m/Y H:i" }}</td>
+
+                            <!-- Comentário -->
+                            <td class="text-muted small">{{ entrega.comentario|default:"Sem observações" }}</td>
+
+                            <!-- Nota -->
+                            <td>
+                                {% if entrega.nota is not None %}
+                                    <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2">Nota: {{ entrega.nota }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning fw-bold px-3 py-2">Pendente de Nota</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Botão de Acesso ao Material/Arquivo -->
+                            <td class="text-end">
+                                {% if entrega.arquivo_resposta %}
+                                    <a href="{{ entrega.arquivo_resposta.url }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3">
+                                        <i class="bi bi-download me-1"></i> Abrir / Baixar Arquivo
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small italic">Nenhum arquivo anexado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-inbox display-4 text-muted opacity-50 mb-2"></i>
+                <p class="text-muted small mb-0">Nenhum aluno enviou respostas para este exercício até o momento.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

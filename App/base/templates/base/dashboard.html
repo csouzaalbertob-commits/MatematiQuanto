@@ -1,0 +1,154 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Painel do Professor - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <!-- Cabeçalho de Boas-Vindas -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-navy mb-1">
+                Painel Geral dos Alunos 🎓
+            </h2>
+            <p class="text-muted mb-0">Acompanhe o desempenho, engajamento e métricas gerais das turmas.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6">
+                <i class="bi bi-calendar-check me-1 text-primary"></i> {% now "d/m/Y - H:i" %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas Globais dos Alunos -->
+    <div class="row g-3 mb-5">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-info">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3 text-info">
+                        <i class="bi bi-people-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted small fw-semibold text-uppercase mb-1">Total de Alunos</h6>
+                        <h3 class="fw-bold mb-0">{{ alunos|length }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-success">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 text-success">
+                        <i class="bi bi-check-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted small fw-semibold text-uppercase mb-1">Média de Rendimento</h6>
+                        <h3 class="fw-bold mb-0">{{ media_rendimento|floatformat:2|default:"0.00" }}%</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-primary">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
+                        <i class="bi bi-file-earmark-text-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted small fw-semibold text-uppercase mb-1">Exercícios Entregues</h6>
+                        <h3 class="fw-bold mb-0">{{ exercicios_entregues|default:"0" }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-warning">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3 text-warning">
+                        <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted small fw-semibold text-uppercase mb-1">Alunos em Risco</h6>
+                        <h3 class="fw-bold mb-0">{{ alunos_em_risco|default:"0" }} ⚠️</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestão por Turmas / Módulos -->
+    <h4 class="fw-bold mb-3">Acompanhamento por Turma</h4>
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="p-2 bg-primary bg-opacity-10 rounded me-3 text-primary">
+                                <i class="bi bi-mortarboard-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">Turma 9º Ano A</h5>
+                                <small class="text-muted">Álgebra & Funções</small>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-2">45 Alunos Inscritos</p>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <a href="#" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold w-100">Ver Relatório do Aluno</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="p-2 bg-success bg-opacity-10 rounded me-3 text-success">
+                                <i class="bi bi-mortarboard-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">Turma 1º Ensino Médio</h5>
+                                <small class="text-muted">Geometria Espacial</small>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-2">52 Alunos Inscritos</p>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 88%;" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <a href="#" class="btn btn-outline-success btn-sm rounded-pill fw-semibold w-100">Ver Relatório do Aluno</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="p-2 bg-warning bg-opacity-10 rounded me-3 text-dark">
+                                <i class="bi bi-mortarboard-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">Turma 3º Ensino Médio</h5>
+                                <small class="text-muted">Estatística Pré-ENEM</small>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-2">45 Alunos Inscritos</p>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 60%;" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <a href="#" class="btn btn-outline-warning text-dark btn-sm rounded-pill fw-semibold w-100">Ver Relatório do Aluno</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

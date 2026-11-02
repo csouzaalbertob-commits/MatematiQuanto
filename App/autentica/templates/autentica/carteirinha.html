@@ -1,0 +1,100 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Carteirinha de Estudante - {{ aluno.nome_completo }}{% endblock %}
+
+{% block main %}
+<div class="container-fluid bg-secondary bg-opacity-25 min-vh-100 py-4">
+    <!-- Topbar Azul -->
+    <div class="bg-primary text-white py-3 px-4 rounded-3 d-flex justify-content-between align-items-center mb-4 shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-card-heading fs-3 text-warning"></i>
+            <h4 class="fw-bold mb-0 text-uppercase tracking-wider">MatematiQuanto - Carteirinha de Estudante</h4>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-light rounded-pill px-4 fw-semibold text-primary">
+            <i class="bi bi-arrow-left-circle me-1"></i> Voltar ao Dashboard
+        </a>
+    </div>
+
+    <!-- Container Central da Carteirinha Vertical -->
+    <div class="d-flex justify-content-center align-items-center mb-4">
+        <div class="carteirinha-card shadow-lg rounded-4 text-white position-relative p-4" style="width: 400px; height: 620px; background-color: #032b69; border: 2px solid #001e4d; overflow: hidden;">
+            
+            <!-- Linhas Tracejadas Laterais -->
+            <div class="position-absolute start-0 top-0 bottom-0 ms-3 border-start border-white border-opacity-50 border-2 border-dashed" style="z-index: 1;"></div>
+            <div class="position-absolute end-0 top-0 bottom-0 me-3 border-end border-white border-opacity-50 border-2 border-dashed" style="z-index: 1;"></div>
+
+            <!-- Conteúdo Centralizado (Foto, Título e QR Code) -->
+            <div class="h-100 d-flex flex-column justify-content-between align-items-center py-2" style="z-index: 2;">
+                <!-- Header com Logo -->
+                <div class="text-center mt-2">
+                    <h4 class="fw-bold text-uppercase tracking-wider mb-0 text-info" style="font-size: 1.5rem;">MatematiQuanto</h4>
+                    <small class="text-white-50 tracking-widest" style="font-size: 0.75rem;">STUDENT CARD</small>
+                </div>
+
+                <!-- Foto do Aluno (Aumentada para preencher o espaço) -->
+                <div class="my-2 text-center">
+                    {% if aluno.foto %}
+                        <img src="{{ aluno.foto.url }}" alt="{{ aluno.nome_completo }}" class="rounded-circle object-fit-cover border border-4 border-warning shadow-lg" width="170" height="170">
+                    {% else %}
+                        <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center fw-bold shadow-lg mx-auto" style="width: 170px; height: 170px; font-size: 4rem;">
+                            {{ aluno.nome_completo|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- QR Code (Aumentado para 160px) -->
+                <div class="bg-white p-2 rounded-4 shadow-lg mb-2">
+                    {% if aluno.qrcode %}
+                        <img src="{{ aluno.qrcode.url }}" alt="QR Code" width="160" height="160" class="d-block">
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Nome na Lateral Esquerda (Reposicionado para dentro da linha tracejada) -->
+            <div class="position-absolute text-uppercase fw-bold text-white tracking-wider" 
+                 style="left: 26px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: 1.15rem; z-index: 3; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                {{ aluno.nome_completo }}
+            </div>
+
+            <!-- Turma e Matrícula na Lateral Direita (Reposicionado para dentro da linha tracejada) -->
+            <div class="position-absolute text-uppercase fw-semibold text-white-50 tracking-wider" 
+                 style="right: 26px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-size: 0.95rem; z-index: 3; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                TURMA: {{ aluno.turma }} | MATRÍCULA: {{ aluno.matricula }}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Botões de Ação e Impressão -->
+    <div class="text-center">
+        <button onclick="window.print()" class="btn btn-primary rounded-pill px-5 py-2 fs-6 fw-semibold shadow-sm mb-2">
+            <i class="bi bi-printer-fill me-2"></i>Imprimir Carteirinha
+        </button>
+        <div>
+            <a href="{% url 'autentica:listar_alunos' %}" class="text-decoration-none text-muted small fw-semibold">
+                <i class="bi bi-house-fill me-1"></i>Voltar para a Lista de Alunos
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tracking-wider { letter-spacing: 2px; }
+    .tracking-widest { letter-spacing: 3px; }
+    .border-dashed { border-style: dashed !important; }
+
+    @media print {
+        body * { visibility: hidden; }
+        .carteirinha-card, .carteirinha-card * { visibility: visible; }
+        .carteirinha-card {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+{% endblock %}

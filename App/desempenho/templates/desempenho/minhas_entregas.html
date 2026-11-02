@@ -1,0 +1,120 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Minhas Tarefas & Entregas - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <!-- Mensagens Flash -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-navy mb-1">
+                <i class="bi bi-journal-check me-2 text-primary"></i>Minhas Tarefas & Entregas
+            </h2>
+            <p class="text-muted mb-0">Acompanhe o status das suas atividades enviadas, anexos e notas atribuídas pelos professores.</p>
+        </div>
+    </div>
+
+    <!-- Tabela de Tarefas e Entregas -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            {% if entregas %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted small text-uppercase">
+                            <th scope="col">Atividade</th>
+                            <th scope="col">Data do Envio</th>
+                            <th scope="col">Meu Anexo</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Nota / Pontuação</th>
+                            <th scope="col" class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in entregas %}
+                        <tr>
+                            <!-- Título do Exercício -->
+                            <td>
+                                <div class="fw-bold text-navy">{{ entrega.exercicio.titulo }}</div>
+                                <small class="text-muted">{{ entrega.exercicio.professor.get_full_name|default:entrega.exercicio.professor.username }}</small>
+                            </td>
+
+                            <!-- Data do Envio -->
+                            <td class="text-muted small">
+                                <i class="bi bi-calendar3 me-1"></i>{{ entrega.data_entrega|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <!-- Anexo -->
+                            <td>
+                                {% if entrega.arquivo_resposta %}
+                                    <a href="{{ entrega.arquivo_resposta.url }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                        <i class="bi bi-paperclip me-1"></i> Ver Anexo
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small italic">Sem arquivo</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Status de Conclusão -->
+                            <td>
+                                {% if entrega.concluido %}
+                                    <span class="badge bg-success bg-opacity-10 text-success fw-semibold px-3 py-2 rounded-pill">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Entregue
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning fw-semibold px-3 py-2 rounded-pill">
+                                        <i class="bi bi-clock-fill me-1"></i> Pendente
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Nota Obter -->
+                            <td>
+                                {% if entrega.nota is not None %}
+                                    {% if entrega.nota >= 70 %}
+                                        <span class="fw-bold text-success fs-6"><i class="bi bi-trophy-fill me-1"></i>{{ entrega.nota|floatformat:1 }}</span>
+                                    {% elif entrega.nota >= 50 %}
+                                        <span class="fw-bold text-warning fs-6">{{ entrega.nota|floatformat:1 }}</span>
+                                    {% else %}
+                                        <span class="fw-bold text-danger fs-6">{{ entrega.nota|floatformat:1 }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted small fst-italic">Aguardando Avaliação</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Ação de Envio / Reenvio -->
+                            <td class="text-end">
+                                <a href="{% url 'desempenho:enviar_resposta' entrega.exercicio.id %}" class="btn btn-sm btn-brand rounded-pill px-3 fw-semibold">
+                                    <i class="bi bi-arrow-repeat me-1"></i> Alterar Envio
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- Estado Vazio -->
+            <div class="text-center py-5">
+                <div class="p-3 bg-light rounded-circle d-inline-block mb-3">
+                    <i class="bi bi-journal-x display-4 text-muted"></i>
+                </div>
+                <h5 class="fw-bold text-navy">Você ainda não realizou entregas</h5>
+                <p class="text-muted small max-width-sm mx-auto mb-0">Quando responder a um exercício passado pelo seu professor, o histórico e as notas aparecerão aqui.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

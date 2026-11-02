@@ -1,0 +1,100 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Exercícios & Atividades - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-navy mb-1">
+                <i class="bi bi-journal-text me-2 text-primary"></i>Exercícios & Atividades
+            </h2>
+            <p class="text-muted mb-0">Gerencie as tarefas criadas e lance notas de entregas dos seus alunos.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'desempenho:criar_exercicio' %}" class="btn btn-brand rounded-pill px-4 fw-semibold">
+                <i class="bi bi-plus-lg me-2"></i>Novo Exercício
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtro e Card de Lista -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <div class="row mb-3">
+                <div class="col-md-6 col-lg-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="inputBusca" class="form-control bg-light border-start-0" placeholder="Buscar por título ou instrução...">
+                    </div>
+                </div>
+            </div>
+
+            {% if exercicios %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelaExercicios">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Descrição / Instruções</th>
+                            <th scope="col">Data de Criação</th>
+                            <th scope="col" class="text-end">Visualizar</th>
+                            <th scope="col" class="text-end">Avaliar</th>
+                            <th scope="col" class="text-end">Excluir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exercicio in exercicios %}
+                        <tr>
+                            <td class="fw-bold text-navy">{{ exercicio.titulo }}</td>
+                            <td class="text-muted small">{{ exercicio.descricao|truncatewords:12 }}</td>
+                            <td><span class="badge bg-light text-dark border"><i class="bi bi-calendar3 me-1"></i>{{ exercicio.data_criacao|date:"d/m/Y" }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'desempenho:detalhes_exercicio' exercicio.id %}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
+                                    <i class="bi bi-eye me-1"></i>Visualizar
+                                </a>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'desempenho:registrar_entrega' exercicio.id %}" class="btn btn-sm btn-outline-success rounded-pill fw-semibold">
+                                    <i class="bi bi-check2-circle me-1"></i>Lançar Nota
+                                </a>
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'desempenho:excluir_exercicio' exercicio.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este exercício?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold">
+                                        <i class="bi bi-trash me-1"></i>Excluir
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-journal-x display-1 text-muted opacity-50 mb-3"></i>
+                <h5 class="fw-bold">Nenhum exercício cadastrado ainda</h5>
+                <p class="text-muted small">Clique no botão acima para criar o primeiro exercício para seus alunos.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filtro dinâmico por palavra-chave
+    document.getElementById('inputBusca')?.addEventListener('keyup', function() {
+        let term = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#tabelaExercicios tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(term) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

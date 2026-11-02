@@ -1,0 +1,69 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Responder {{ exercicio.titulo }} - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            
+            <!-- Card com o Enunciado -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">
+                        <i class="bi bi-journal-text me-1"></i> Tarefa de Matemática
+                    </span>
+                    <h3 class="fw-bold text-navy mb-2">{{ exercicio.titulo }}</h3>
+                    <p class="text-muted small mb-3"><i class="bi bi-person-badge me-1"></i>Professor: {{ exercicio.professor.get_full_name|default:exercicio.professor.username }}</p>
+                    <hr>
+                    <h6 class="fw-bold text-navy">Enunciado / Instruções:</h6>
+                    <p class="text-muted mb-0">{{ exercicio.descricao|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Card de Envio da Resposta -->
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold text-navy mb-1">Enviar Sua Resposta</h4>
+                    <p class="text-muted small mb-4">Anexe a foto da sua folha de caderno resolvida ou o arquivo PDF.</p>
+
+                    <!-- Atributo enctype="multipart/form-data" é indispensável -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Comentário/Observações -->
+                        <div class="mb-3">
+                            <label for="{{ form.comentario.id_for_label }}" class="form-label fw-medium">Suas Observações ou Resolução em Texto</label>
+                            {{ form.comentario }}
+                            {% for error in form.comentario.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <!-- Anexo de Arquivo -->
+                        <div class="mb-4">
+                            <label for="{{ form.arquivo_resposta.id_for_label }}" class="form-label fw-medium">Foto da Resolução ou PDF</label>
+                            {{ form.arquivo_resposta }}
+                            {% for error in form.arquivo_resposta.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            
+                            {% if entrega.arquivo_resposta %}
+                                <div class="form-text text-success mt-2">
+                                    <i class="bi bi-file-earmark-check me-1"></i>Arquivo enviado anteriormente: 
+                                    <a href="{{ entrega.arquivo_resposta.url }}" target="_blank" class="fw-semibold text-decoration-none">Visualizar Anexo</a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'desempenho:minhas_entregas' %}" class="btn btn-outline-secondary w-50 fw-semibold rounded-pill">Cancelar</a>
+                            <button type="submit" class="btn btn-brand w-50 fw-semibold rounded-pill">
+                                <i class="bi bi-send-fill me-1"></i> Enviar Resposta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

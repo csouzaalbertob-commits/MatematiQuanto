@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: a4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+        }
+
+        .grid-container {
+            width: 100%;
+        }
+
+        /* Container do Card idêntico à imagem de referência */
+        .carteirinha-card {
+            width: 85mm;
+            height: 130mm;
+            background-color: #032b69;
+            border-radius: 12px;
+            position: relative;
+            margin: 5mm auto;
+            color: #ffffff;
+            text-align: center;
+            border: 2px solid #001e4d;
+        }
+
+        /* Linhas tracejadas laterais */
+        .linha-tracejada-esq {
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            border-left: 1.5px dashed rgba(255, 255, 255, 0.4);
+        }
+
+        .linha-tracejada-dir {
+            position: absolute;
+            right: 8px;
+            top: 0;
+            bottom: 0;
+            border-right: 1.5px dashed rgba(255, 255, 255, 0.4);
+        }
+
+        /* Título do Card */
+        .header-title {
+            color: #00bcd4;
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 12px;
+            margin-bottom: 2px;
+            letter-spacing: 1.5px;
+        }
+
+        .header-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 7pt;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        /* Foto Circular com Borda Amarela */
+        .foto-container {
+            margin: 10px auto;
+            width: 100px;
+            height: 100px;
+        }
+
+        .foto-aluno {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #ffc107;
+            object-fit: cover;
+        }
+
+        .foto-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #ffc107;
+            background-color: #ffffff;
+            color: #032b69;
+            font-size: 32pt;
+            font-weight: bold;
+            line-height: 100px;
+            margin: 0 auto;
+        }
+
+        /* QR Code na Base */
+        .qrcode-box {
+            background-color: #ffffff;
+            padding: 5px;
+            border-radius: 10px;
+            width: 100px;
+            height: 100px;
+            margin: 15px auto 0 auto;
+        }
+
+        .qrcode-img {
+            width: 100px;
+            height: 100px;
+        }
+
+        /* Textos Verticais Laterais */
+        .texto-esquerda {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%) rotate(180deg);
+            writing-mode: vertical-rl;
+            font-size: 10pt;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .texto-direita {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            font-size: 8pt;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Tabela de Disposição Lado a Lado na Folha */
+        table.page-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.page-grid td {
+            width: 50%;
+            vertical-align: top;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="page-grid">
+        {% for aluno in alunos %}
+            {% if forloop.counter0|divisibleby:2 %}
+                <tr>
+            {% endif %}
+
+            <td>
+                <div class="carteirinha-card">
+                    <!-- Linhas Tracejadas -->
+                    <div class="linha-tracejada-esq"></div>
+                    <div class="linha-tracejada-dir"></div>
+
+                    <!-- Nome na Esquerda (Vertical) -->
+                    <div class="texto-esquerda">
+                        {{ aluno.nome_completo }}
+                    </div>
+
+                    <!-- Turma e Matrícula na Direita (Vertical) -->
+                    <div class="texto-direita">
+                        TURMA: {{ aluno.turma }} | MATRÍCULA: {{ aluno.matricula }}
+                    </div>
+
+                    <!-- Header -->
+                    <div class="header-title">MATEMATIQUANTO</div>
+                    <div class="header-subtitle">STUDENT CARD</div>
+
+                    <!-- Foto Circular -->
+                    <div class="foto-container">
+                        {% if aluno.foto %}
+                            <img src="{{ aluno.foto.path }}" class="foto-aluno" alt="Foto">
+                        {% else %}
+                            <div class="foto-placeholder">{{ aluno.nome_completo|slice:":1"|upper }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- QR Code -->
+                    <div class="qrcode-box">
+                        {% if aluno.qrcode %}
+                            <img src="{{ aluno.qrcode.path }}" class="qrcode-img" alt="QR Code">
+                        {% endif %}
+                    </div>
+                </div>
+            </td>
+
+            {% if forloop.counter|divisibleby:2 or forloop.last %}
+                </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+
+</body>
+</html>
