@@ -4,6 +4,7 @@ import qrcode
 from io import BytesIO
 from django.core.files import File
 from django.contrib.auth.models import User
+from django.db.models import Avg
 
 class Aluno(models.Model):
     professor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='alunos')
@@ -19,6 +20,26 @@ class Aluno(models.Model):
     senha_hash = models.CharField(max_length=128, blank=True, null=True, verbose_name="Senha/Hash")
     qrcode = models.ImageField(upload_to='alunos/qrcodes/', blank=True, null=True, verbose_name="QR Code")
 
+    @property
+    def rendimento(self):
+        """
+        Calcula o rendimento em porcentagem com base no histórico de jogos.
+        Considerando a pontuação máxima de 100 pontos por partida no Modo 60s.
+        """
+        # Busca todas as partidas do aluno no app modulos
+        partidas = self.historicos_jogos.all()
+        
+        if not partidas.exists():
+            return 0.0
+
+        # Calcula a média de pontos obtida
+        media_pontos = partidas.aggregate(media=Avg('pontuacao'))['media'] or 0
+
+        # Converte a pontuação em taxa percentual (ex: 70 pts = 70.0%)
+        # Caso a pontuação máxima possível seja diferente de 100, ajuste o divisor
+        taxa_rendimento = min(100.0, float(media_pontos))
+        return round(taxa_rendimento, 1)
+    
     def save(self, *args, **kwargs):
         # 1. Gera o hash baseado em nome_completo, turma e matricula
         dados_base = f"{self.nome_completo}-{self.turma}-{self.matricula}"

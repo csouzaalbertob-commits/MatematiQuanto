@@ -1,0 +1,86 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Arena de Batalha - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-5">
+    <!-- Cabeçalho -->
+    <div class="text-center mb-5">
+        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold text-uppercase tracking-wide mb-2">
+            <i class="bi bi-swords me-1"></i> Modo Batalha
+        </span>
+        <h2 class="fw-bold text-navy display-6">Escolha o seu Desafio</h2>
+        <p class="text-muted">Selecione uma modalidade para competir individualmente, em equipe ou desarmar o C4 Matemático!</p>
+    </div>
+
+    <!-- Cards das Modalidades -->
+    <div class="row g-4 justify-content-center">
+        
+        <!-- Modalidade 1: Duelo 1v1 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-4 position-relative overflow-hidden hover-card border-top border-4 border-danger">
+                <div class="my-3">
+                    <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                        <img src="{% static 'img/1v1.png' %}" alt="Duelo 1v1" class="w-100 h-100 object-fit-cover">
+                    </div>
+                </div>
+                <h4 class="fw-bold text-navy mb-2">Duelo 1v1</h4>
+                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 mb-3 mx-auto">1 Minuto • 2 Jogadores</span>
+                <p class="text-muted small flex-grow-1">
+                    Desafie um colega no mesmo computador ou online. Quem responder mais rápido e acertar mais perguntas em 60s vence!
+                </p>
+                <a href="#" class="btn btn-danger rounded-pill py-2.5 fw-bold shadow-sm w-100 mt-3">
+                    <i class="bi bi-play-fill me-1"></i> Iniciar Duelo
+                </a>
+            </div>
+        </div>
+
+        <!-- Modalidade 2: Time 4v4 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-4 position-relative overflow-hidden hover-card border-top border-4 border-primary">
+                <div class="my-3">
+                    <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                        <img src="{% static 'img/timeVStime.png' %}" alt="Modo Batalha" class="w-100 h-100 object-fit-cover">
+                    </div>
+                </div>
+                <h4 class="fw-bold text-navy mb-2">Batalha de Times</h4>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 mb-3 mx-auto">1 Minuto • 4x4 Alunos</span>
+                <p class="text-muted small flex-grow-1">
+                    Junte sua equipe! A pontuação de todos os 4 integrantes é somada em tempo real para superar a equipe rival.
+                </p>
+                <a href="#" class="btn btn-primary rounded-pill py-2.5 fw-bold shadow-sm w-100 mt-3">
+                    <i class="bi bi-shield-fill me-1"></i> Criar / Entrar em Time
+                </a>
+            </div>
+        </div>
+
+        <!-- Modalidade 3: Desarme a Bomba -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-4 position-relative overflow-hidden hover-card border-top border-4 border-warning">
+                <div class="my-3">
+                    <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                        <img src="{% static 'img/cs.png' %}" alt="Modo Batalha" class="w-100 h-100 object-fit-cover">
+                    </div>
+                </div>
+                <h4 class="fw-bold text-navy mb-2">Desarme a Bomba</h4>
+                <span class="badge bg-warning bg-opacity-10 text-dark rounded-pill px-3 py-1 mb-3 mx-auto">2 Minutos • 5 Pistas</span>
+                <p class="text-muted small flex-grow-1">
+                    Resolva 5 enigmas matemáticos para revelar os dígitos do código C4. Insira a senha exata no teclado antes do tempo zerar!
+                </p>
+                <a href="#" class="btn btn-warning text-dark rounded-pill py-2.5 fw-bold shadow-sm w-100 mt-3">
+                    <i class="bi bi-key-fill me-1"></i> Ir para Operação
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Botão de Voltar -->
+    <div class="text-center mt-5">
+        <a href="{% url 'dashboard' %}" class="btn btn-link text-muted text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel Geral
+        </a>
+    </div>
+</div>
+{% endblock %}

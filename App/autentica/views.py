@@ -103,7 +103,9 @@ def gerar_carteirinhas_turma_pdf(request, turma_nome):
 
 @login_required
 def listar_alunos(request):
-    alunos = Aluno.objects.filter(professor=request.user).order_by('turma', 'nome_completo')
+    alunos = Aluno.objects.filter(professor=request.user)\
+                          .prefetch_related('historicos_jogos')\
+                          .order_by('turma', 'nome_completo')
     return render(request, 'autentica/listar_alunos.html', {'alunos': alunos})
 
 

@@ -14,6 +14,7 @@ urlpatterns = [
     path('autentica/', include('autentica.urls', namespace='autentica')),
     path('dashboard/', base_views.dashboard, name='dashboard'),
     path('desempenho/', include('desempenho.urls', namespace='desempenho')),
+    path('modulos/', include('modulos.urls', namespace='modulos')),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

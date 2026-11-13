@@ -225,3 +225,19 @@ def listar_batalhas(request):
     """Exibe o histórico de batalhas e o ranking dos campeões."""
     batalhas = Batalha.objects.filter(professor=request.user).order_by('-data_realizacao')
     return render(request, 'desempenho/listar_batalhas.html', {'batalhas': batalhas})
+
+@login_required
+def selecao_batalha(request, aluno_id):
+    """Exibe o menu para o aluno escolher a modalidade de Batalha."""
+    aluno = get_object_or_404(Aluno, id=aluno_id)
+    
+    context = {
+        'aluno': aluno,
+    }
+    return render(request, 'desempenho/selecao_batalha.html', context)
+
+@login_required
+def detalhes_batalha(request, batalha_id):
+    """Exibe os detalhes de uma batalha específica."""
+    batalha = get_object_or_404(Batalha, id=batalha_id, professor=request.user)
+    return render(request, 'desempenho/detalhes_batalha.html', {'batalha': batalha})

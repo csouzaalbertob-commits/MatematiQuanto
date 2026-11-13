@@ -35,14 +35,14 @@
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-card position-relative">
                     <div class="mx-auto mb-3">
-                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto" style="width: 140px; height: 140px; border: 4px solid #0d6efd;">
-                            <i class="bi bi-stopwatch-fill display-3 text-primary"></i>
+                        <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                            <img src="{% static 'img/60s.png' %}" alt="Modo 60s" class="w-100 h-100 object-fit-cover">
                         </div>
                     </div>
                     <h4 class="fw-bold text-navy mb-1">Modo 60s</h4>
                     <div><span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 mb-2">Desafio Individual</span></div>
                     <p class="text-muted small flex-grow-1">Resolva o máximo de exercícios de matemática que conseguir antes que o cronômetro de 1 minuto termine!</p>
-                    <a href="#" class="btn btn-primary rounded-pill py-2 fw-semibold w-100 shadow-sm">
+                    <a href="{% url 'modulos:modo_60s_jogo' aluno.id %}" class="btn btn-primary rounded-pill py-2 fw-semibold w-100 shadow-sm">
                         <i class="bi bi-play-fill me-1"></i> Jogar 60s
                     </a>
                 </div>
@@ -52,15 +52,32 @@
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-card position-relative">
                     <div class="mx-auto mb-3">
-                        <div class="rounded-circle bg-danger bg-opacity-10 d-flex align-items-center justify-content-center mx-auto" style="width: 140px; height: 140px; border: 4px solid #dc3545;">
-                            <i class="bi bi-lightning-charge-fill display-3 text-danger"></i>
+                        <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                            <img src="{% static 'img/batalha.png' %}" alt="Modo Batalha" class="w-100 h-100 object-fit-cover">
                         </div>
                     </div>
-                    <h4 class="fw-bold text-navy mb-1">Modo Batalha (Vs)</h4>
-                    <div><span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 mb-2">Multijogador em Tempo Real</span></div>
-                    <p class="text-muted small flex-grow-1">Desafie outro colega online aleatório em um duelo de cálculo mental! Quem acertar mais vence.</p>
-                    <a href="#" class="btn btn-danger rounded-pill py-2 fw-semibold w-100 shadow-sm">
-                        <i class="bi bi-lightning-fill me-1"></i> Entrar na Arena
+                    <h4 class="fw-bold text-navy mb-1">Modo Batalha</h4>
+                    
+                    <!-- Badges das Modalidades -->
+                    <div class="d-flex justify-content-center gap-1 flex-wrap mb-2">
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-1">
+                            <i class="bi bi-person-fill me-1"></i>1v1
+                        </span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1">
+                            <i class="bi bi-people-fill me-1"></i>Time 4v4
+                        </span>
+                        <span class="badge bg-warning bg-opacity-10 text-dark rounded-pill px-2 py-1">
+                            <i class="bi bi-bomb-fill me-1"></i>Desarme a Bomba
+                        </span>
+                    </div>
+
+                    <p class="text-muted small flex-grow-1">
+                        Entre em duelos diretos, disputas de equipes ou desative a bomba antes do tempo acabar com pistas matemáticas!
+                    </p>
+
+                    <!-- Ação para Escolha da Modalidade -->
+                    <a href="{% url 'desempenho:selecao_batalha' aluno_id=aluno.id %}" class="btn btn-danger rounded-pill py-2 fw-semibold w-100 shadow-sm">
+                        <i class="bi bi-crosshair me-1"></i> Selecionar Batalha
                     </a>
                 </div>
             </div>
@@ -69,12 +86,11 @@
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-card position-relative">
                     <div class="mx-auto mb-3">
-                        <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto" style="width: 140px; height: 140px; border: 4px solid #ffc107;">
-                            <i class="bi bi-sliders display-3 text-warning"></i>
+                        <div class="position-relative w-100 overflow-hidden" style="height: 260px;">
+                            <img src="{% static 'img/nivel.png' %}" alt="Selecione o Nível" class="w-100 h-100 object-fit-cover">
                         </div>
                     </div>
-                    <h4 class="fw-bold text-navy mb-1">Selecione o Nível</h4>
-                    <div><span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2">Definido pelo Professor</span></div>
+                    <div><span class="badge bg-warning bg-opacity-10 text-dark rounded-pill px-3 py-1 mb-2">Aumente o Desafio Individual</span></div>
                     <p class="text-muted small flex-grow-1">Pratique com grupos de questões configuradas pelo professor de acordo com o seu nível de aprendizado.</p>
                     <a href="#" class="btn btn-warning text-dark rounded-pill py-2 fw-semibold w-100 shadow-sm">
                         <i class="bi bi-gear-fill me-1"></i> Escolher Nível

@@ -1,0 +1,228 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Modo 60s - 1º Ano - MatematiQuanto{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+    <!-- Topbar do Jogo -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-primary text-white p-3">
+        <div class="row align-items-center text-center">
+            <div class="col-4">
+                <small class="text-white-50 text-uppercase fw-bold">Pontos</small>
+                <h2 class="fw-bold mb-0 text-warning" id="placarPontos">0</h2>
+            </div>
+            <div class="col-4 border-start border-end border-white border-opacity-25">
+                <small class="text-white-50 text-uppercase fw-bold">Tempo</small>
+                <h2 class="fw-bold mb-0 text-warning" id="cronometro">60s</h2>
+            </div>
+            <div class="col-4">
+                <small class="text-white-50 text-uppercase fw-bold">Jogador</small>
+                <h6 class="fw-bold mb-0 text-warning">{{ aluno.nome_completo }}</h6>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tela Inicial antes de Começar -->
+        <!-- Card Central do Desafio -->
+    <div class="card border-0 shadow-lg rounded-4 p-4 text-center mx-auto" style="max-width: 600px;" id="boxJogo">
+        <!-- Tela Inicial antes do Start -->
+        <div id="telaInicio">
+            <i class="bi bi-stopwatch display-1 text-primary mb-3"></i>
+            <h3 class="fw-bold text-navy">Modo 60 Segundos</h3>
+            <p class="text-muted">Responda o máximo de perguntas que conseguir antes que o tempo acabe!</p>
+            <div class="mb-4 text-start mx-auto" style="max-width: 320px;">
+            <label for="selectNivel" class="form-label fw-bold text-navy small mb-1">
+                <i class="bi bi-mortarboard-fill text-primary me-1"></i> Selecione o Nível de Treino:
+            </label>
+            <select id="selectNivel" class="form-select form-select-lg rounded-pill border-primary shadow-sm fw-semibold">
+                <option value="1" selected>1º Ano - Ensino Fundamental</option>
+                <option value="2">2º Ano - Ensino Fundamental</option>
+                <option value="3">3º Ano - Ensino Fundamental</option>
+                <option value="4">4º Ano - Ensino Fundamental</option>
+                <option value="5">5º Ano - Ensino Fundamental</option>
+                <option value="6">6º Ano - Ensino Fundamental</option>
+                <option value="7">7º Ano - Ensino Fundamental</option>
+                <option value="8">8º Ano - Ensino Fundamental</option>
+                <option value="9">9º Ano - Ensino Fundamental</option>
+            </select>
+        </div>
+
+        <button onclick="iniciarJogo()" class="btn btn-success btn-lg rounded-pill px-5 py-3 fw-bold shadow">
+            <i class="bi bi-play-fill me-1"></i> COMEÇAR!
+        </button>
+        </div>
+
+        <!-- Pergunta e Botões de Resposta (Oculto até clicar em iniciar) -->
+        <div id="areaPergunta" style="display: none;">
+            <div class="bg-light p-4 rounded-4 mb-4 shadow-sm border text-center">
+                <!-- Título/Pergunta Texto -->
+                <h4 class="fw-bold text-navy mb-3" id="textoPergunta">...</h4>
+
+                <!-- Contêiner Visual para Imagens / Frutas / Dados -->
+                <div id="containerVisual" class="d-flex justify-content-center align-items-center flex-wrap gap-3 py-3 bg-white rounded-3 border">
+                    <!-- As imagens e grupos de ícones serão renderizados via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Grade de Opções de Resposta -->
+            <div class="row g-3" id="gridOpcoes">
+                <!-- Os botões com as alternativas são inseridos aqui -->
+            </div>
+        </div>
+
+        <!-- Tela de Fim de Jogo -->
+        <div id="telaFim" style="display: none;">
+            <i class="bi bi-trophy-fill display-1 text-warning mb-3"></i>
+            <h2 class="fw-bold text-navy">Tempo Esgotado!</h2>
+            <p class="fs-4 text-muted">Fizeste <strong class="text-primary" id="pontosFinais">0</strong> pontos!</p>
+
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <button onclick="iniciarJogo()" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Jogar Novamente
+                </button>
+                <a href="{% url 'modulos:ranking_turma' aluno.id %}" class="btn btn-warning text-dark rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-trophy me-1"></i> Ver Ranking da Turma
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let tempoRestante = 60;
+    let pontos = 0;
+    let timer = null;
+    let respostaAtual = null;
+
+    let nivelSelecionado = 1;
+
+function iniciarJogo() {
+    // Obtém o nível escolhido no select
+    nivelSelecionado = document.getElementById('selectNivel').value;
+
+    pontos = 0;
+    tempoRestante = 60;
+    document.getElementById('placarPontos').textContent = pontos;
+    document.getElementById('cronometro').textContent = tempoRestante + 's';
+
+    document.getElementById('telaInicio').style.display = 'none';
+    document.getElementById('telaFim').style.display = 'none';
+    document.getElementById('areaPergunta').style.display = 'block';
+
+    carregarProximaPergunta();
+
+    // Inicia a contagem regressiva
+    clearInterval(timer);
+    timer = setInterval(() => {
+        tempoRestante--;
+        document.getElementById('cronometro').textContent = tempoRestante + 's';
+
+        if (tempoRestante <= 0) {
+            finalizarJogo();
+        }
+    }, 1000);
+}
+
+function carregarProximaPergunta() {
+    fetch(`{% url 'modulos:obter_questao_api' %}?nivel=${nivelSelecionado}`)
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('textoPergunta').textContent = data.pergunta_texto;
+        respostaAtual = data.resposta_correta;
+
+        let boxVisual = document.getElementById('containerVisual');
+        boxVisual.innerHTML = ''; // Limpa o contêiner
+
+        let v = data.visual;
+
+        // 1. Renderiza grupo único de imagens (ex: Contagem de maçãs)
+        if (v.tipo === 'grupo_unico') {
+            let html = v.itens.map(item => `<span class="display-3 mx-1 animate__animated animate__bounceIn">${item}</span>`).join('');
+            boxVisual.innerHTML = `<div class="d-flex flex-wrap justify-content-center">${html}</div>`;
+        } 
+        
+        // 2. Renderiza operação com imagens (ex: [🍎 🍎] + [🍎 🍎 🍎])
+        else if (v.tipo === 'operacao_visual') {
+            let grupoA = v.grupo_a.map(item => `<span class="display-4">${item}</span>`).join('');
+            let grupoB = v.grupo_b.map(item => `<span class="display-4">${item}</span>`).join('');
+            
+            boxVisual.innerHTML = `
+                <div class="p-2 bg-light rounded-3 border fs-2">${grupoA}</div>
+                <span class="display-5 fw-bold text-primary px-2">${v.operador}</span>
+                <div class="p-2 bg-light rounded-3 border fs-2">${grupoB}</div>
+            `;
+        }
+
+        // 3. Renderiza múltiplos grupos (ex: 3 sacos de laranjas para 2º e 3º ano)
+        else if (v.tipo === 'grupos_multiplos') {
+            let gruposHtml = v.grupos.map(g => {
+                let itens = g.map(item => `<span class="fs-1">${item}</span>`).join('');
+                return `<div class="p-2 bg-light rounded-4 border border-2 border-primary d-inline-block m-1">${itens}</div>`;
+            }).join('');
+            boxVisual.innerHTML = gruposHtml;
+        }
+
+        // 4. Renderiza expressão numérica tradicional (4º ao 9º ano)
+        else {
+            boxVisual.innerHTML = `<h1 class="display-3 fw-bold text-navy my-2">${v.expressao}</h1>`;
+        }
+
+        // Renderiza as alternativas
+        let container = document.getElementById('gridOpcoes');
+        container.innerHTML = '';
+        data.opcoes.forEach(opcao => {
+            let col = document.createElement('div');
+            col.className = 'col-6';
+            col.innerHTML = `
+                <button onclick="validarResposta(${opcao}, this)" class="btn btn-outline-primary btn-lg w-100 py-3 fw-bold fs-3 rounded-4 shadow-sm">
+                    ${opcao}
+                </button>
+            `;
+            container.appendChild(col);
+        });
+    });
+}
+
+    function validarResposta(opcaoEscolhida, btn) {
+        if (opcaoEscolhida === respostaAtual) {
+            pontos += 10;
+            document.getElementById('placarPontos').textContent = pontos;
+            btn.className = "btn btn-success btn-lg w-100 py-3 fw-bold fs-3 rounded-4 shadow-sm animate__animated animate__pulse";
+        } else {
+            btn.className = "btn btn-danger btn-lg w-100 py-3 fw-bold fs-3 rounded-4 shadow-sm animate__animated animate__shakeX";
+        }
+
+        // Aguarda 200ms para feedback visual antes da próxima pergunta
+        setTimeout(() => {
+            carregarProximaPergunta();
+        }, 200);
+    }
+
+    function finalizarJogo() {
+    clearInterval(timer);
+    document.getElementById('areaPergunta').style.display = 'none';
+    document.getElementById('telaFim').style.display = 'block';
+    document.getElementById('pontosFinais').textContent = pontos;
+
+    // Envia a pontuação via AJAX para a API do app modulos
+    fetch("{% url 'modulos:salvar_pontuacao_api' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            aluno_id: parseInt("{{ aluno.id }}"),
+            pontos: pontos,
+            modo: "60s"
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log(data.mensagem);
+    })
+    .catch(err => console.error("Erro ao salvar pontuação:", err));
+}
+</script>
+{% endblock %}

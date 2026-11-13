@@ -116,11 +116,17 @@
                                 <!-- Rendimento -->
                                 <td>
                                     {% if aluno.rendimento >= 70 %}
-                                        <span class="fw-bold text-success"><i class="bi bi-graph-up-arrow me-1"></i>{{ aluno.rendimento|floatformat:1 }}%</span>
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 rounded-pill px-3 py-2 fw-bold">
+                                            <i class="bi bi-graph-up-arrow me-1"></i> {{ aluno.rendimento|floatformat:1 }}%
+                                        </span>
                                     {% elif aluno.rendimento >= 50 %}
-                                        <span class="fw-bold text-warning"><i class="bi bi-dash-lg me-1"></i>{{ aluno.rendimento|floatformat:1 }}%</span>
+                                        <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-20 rounded-pill px-3 py-2 fw-bold">
+                                            <i class="bi bi-dash-lg me-1"></i> {{ aluno.rendimento|floatformat:1 }}%
+                                        </span>
                                     {% else %}
-                                        <span class="fw-bold text-danger"><i class="bi bi-graph-down-arrow me-1"></i>{{ aluno.rendimento|floatformat:1 }}%</span>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 rounded-pill px-3 py-2 fw-bold">
+                                            <i class="bi bi-graph-down-arrow me-1"></i> {{ aluno.rendimento|floatformat:1 }}%
+                                        </span>
                                     {% endif %}
                                 </td>
 
